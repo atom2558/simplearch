@@ -1,90 +1,32 @@
-# SimpleArch Contributor Package Template
+# Submit a package to SimpleArch
 
-Welcome! SimpleArch is an open, modular catalog and script generator for Arch Linux. We welcome contributions for new window managers, compositors, status bars, application launchers, terminals, audio tools, and system utilities.
+The catalog is built from [`data/categories/`](../data/categories/), with one `NN-<id>.json` file per category. Open the closest existing category and use its filename and top-level `id` in your submission. For example, a terminal emulator belongs in [`30-terminal.json`](../data/categories/30-terminal.json) (category ID `terminal`), and a compositor belongs in the file with category ID `compositor-wm`. The category is selected by the file, not by a field on the package.
 
-Contributors can submit new packages simply by filling out this folder, adding screenshots/GIFs of their rice, zipping the folder, and submitting it to our GitHub repository.
+## Fill in the package entry
 
----
+Copy [`metadata.json`](metadata.json) and replace the illustrative values. It is one [`PackageItem`](../src/types/catalog.ts), ready to insert as an object inside the category's `packages` array without renaming or wrapping its fields.
 
-## Folder Structure
+- **`id`**: Stable package ID; check the existing catalog before choosing one.
+- **`name`, `packageName`, `description`**: Display name, exact installable pacman or AUR package name, and a short description.
+- **`source`**: `repo` for an official Arch package or `aur` for one in the AUR.
+- **`pros`, `cons`, `tags`, `stabilityScore`**: Optional notes, labels, and a stability score from 1 to 10. Only claim testing or compatibility you can support.
+- **`websiteUrl` or `githubUrl`**: Link to the upstream project.
+- **`hardwareRequirements`**: Optional; use the exact nested field names from the example.
+- **`media`**: Optional preview metadata. Use `before_ricing` with `description` and `file`, or `after_ricing` with an array of entries containing `title`, `description`, `file`, and `type` (`image`, `gif`, or `video`). For a direct PR, use URLs or paths that the live selector can load. In a ZIP, include the actual files in [`media/`](media/) for review.
+- **`targetConfigPath`**: Optional target path on the installed machine. Putting a file in the ZIP's [`config/`](config/) folder is a way to share a proposal, not a way to configure an install automatically.
 
-```text
-my-package-name/
-├── metadata.json       # Required: Package metadata, pros/cons, tags, and media links
-├── README.md           # This guide
-├── media/              # Required: Before & after ricing screenshots / GIFs / videos
-│   ├── vanilla.png     # Default out-of-the-box look
-│   ├── riced-1.png     # Riced screenshot (example 1)
-│   └── demo.gif        # Optional demo GIF / WebM video
-└── config/             # Optional: Minimal working baseline config
-    └── config.conf
-```
+## Choose one submission path
 
----
+### Direct pull request
 
-## Step-by-Step Contribution Guide
+1. Add the entry to the `packages` array in the chosen `data/categories/NN-<id>.json` file. Don't commit a copy of the submission folder or a ZIP.
+2. Run `node scripts/compile-catalog.mjs` and commit the category change and regenerated `src/data/catalog.json`.
+3. Run the checks in [CONTRIBUTING.md](../CONTRIBUTING.md). In your PR, name the category, explain why the package belongs there, and link to its upstream source.
 
-### Step 1: Duplicate and Rename
-Make a copy of this `package-template` folder and rename it to your package's canonical name (e.g., `foot-terminal` or `swaync`).
+### ZIP for maintainers to review
 
-### Step 2: Fill Out `metadata.json`
-Open `metadata.json` and adjust the fields:
-- **`name`**: Human-readable display name (e.g. `Foot Terminal`).
-- **`category`**: One of:
-  - `wm` (Window Manager / Compositor)
-  - `de` (Desktop Environment)
-  - `bar` (Status Bar / Dock)
-  - `launcher` (App Launcher / Menu)
-  - `terminal` (Terminal Emulator)
-  - `file-manager` (GUI / TUI File Manager)
-  - `notification` (Notification Daemon)
-  - `lock` (Screen Locker)
-  - `wallpaper` (Wallpaper Utility)
-  - `audio` (Volume / Audio Control)
-  - `utils` (Clipboard, Screenshot, Portal, etc.)
-- **`protocol`**: `wayland`, `x11`, or `agnostic`.
-- **`source`**: `repo` (official Arch `pacman` repos) or `aur`.
-- **`packages`**: Array of exact package names to install via `pacman` or the AUR helper.
-- **`tags`**: Relevant badges:
-  - `verified`: Tested on bare-metal Arch Linux.
-  - `old-hardware-friendly`: Runs smoothly on legacy dual-core CPUs / non-Vulkan iGPUs.
-  - `modern-hardware`: Demands modern GPU compositing / Vulkan / high refresh rate.
-  - `minimal-memory`: Idles under 30MB RAM.
-  - `gpu-composited`: Uses hardware GPU rendering for blur/animations.
-- **`stability_score`**: Integer from 1 to 10 based on release maturity and upstream stability.
-- **`hardware_requirements`**:
-  - `ancient_hardware_friendly`: `true` or `false`.
-  - `gpu_compositing_required`: `true` or `false`.
-- **`pros`**: 2–4 concise bullet points explaining why users choose this tool.
-- **`cons`**: 1–3 honest limitations or quirks.
-- **`compatibility`**:
-  - `supported_protocols`: `["wayland"]`, `["x11"]`, or both.
-  - `conflicts`: Packages that cannot run alongside this tool.
-  - `curated_pairings`: Recommended companion tools (e.g. for a WM: recommended bar, launcher, locker).
-- **`media`**: References to files placed in the `media/` folder.
+1. Copy this template folder and fill in `metadata.json`. Include relevant media and any optional baseline config.
+2. Compress your copy (for example, `zip -r my-package.zip my-package/`).
+3. Open a **Feature request** issue, select **New package in an existing category**, name the target category file, and attach the ZIP to **Proposed change**.
 
-### Step 3: Add Media Showcases
-SimpleArch users want to see **what the software looks like before and after ricing**:
-1. **Before Ricing (`media/vanilla.png`)**: A clean screenshot showing the software running in its default, out-of-the-box state.
-2. **After Ricing (`media/riced-example-1.png`, etc.)**: One or more screenshots showing a customized, riced setup in action.
-3. **Animations / GIFs (`media/demo.gif` or `.webm`)**: (Optional but encouraged) A short animation showing window transitions, menus, or dynamic behavior.
-
-*Image guidelines:*
-- Preferred format: `.png` or `.webp` for stills; `.gif` or `.webm` for motion.
-- Resolution: 1080p or 1440p preferred (keep file sizes under 5MB per media file).
-
-### Step 4: Add Baseline Config (Optional)
-If you have a sensible, minimal, well-commented baseline configuration that gives new users a working starting point:
-- Place it in `config/` (e.g. `config/foot.ini`).
-- In `metadata.json`, specify `targetConfigPath` (e.g. `~/.config/foot/foot.ini`).
-
-### Step 5: Zip and Submit
-1. Compress your completed folder:
-   ```bash
-   zip -r my-package.zip my-package/
-   ```
-2. Submit your contribution:
-   - **Option A (GitHub Issue):** Open a new issue titled `[Package Submission] Package Name` on `https://github.com/snowfox-rubait/simplearch`, attach `my-package.zip`, and briefly describe your submission.
-   - **Option B (Pull Request):** Place your folder into `packages/` in the SimpleArch repository and submit a PR.
-
-The maintainers will review the metadata, test the install script integration, and merge it into the live catalog!
+The maintainer reviews the entry and supporting files, adds the approved entry to the appropriate category's `packages` array, and regenerates the catalog. Attaching a ZIP does not publish a package or apply any config.
